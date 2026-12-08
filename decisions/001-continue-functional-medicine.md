@@ -1,7 +1,7 @@
 # Decision 001: Continue in functional medicine (rule in)
 
 **Date:** 2026-11-16
-**Status:** Active
+**Status:** Superseded by 003 (2026-12-08)
 
 ## Context
 
