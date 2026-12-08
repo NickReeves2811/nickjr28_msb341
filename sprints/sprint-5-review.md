@@ -14,7 +14,7 @@
 
 ## When you worked
 
-Aspen logs about 37 hours from Nov 16 to Nov 30 (Nov 18 not reported). No artifact in the repo, Circleback or Gmail is dated inside the window, so which days went to clinics, agencies, or the co-founder trial can't be told from the record.
+Aspen logs about 37 hours from Nov 16 to Nov 30 (Nov 18 not reported). By your account, the main work was 150 to 200 outreach requests on LinkedIn and Meta. No artifact in the repo, Circleback or Gmail is dated inside the window, so which days went to clinics, agencies, or the co-founder trial can't be told from the record.
 
 ## Where you got stuck
 
@@ -37,10 +37,13 @@ Not measurable. With no sessions, recordings, sent mail, or log rows in the wind
 - Co-founder candidate: answered in practice (still working together), not recorded as a decision.
 - Two clinic design partners with start dates: 0 of 2.
 - One more agency with a start date: 0 of 1.
-- Evidence committed the same day: not done. The log, pipeline and discovery notes stopped on or before Nov 16.
+- Outreach done: 150 to 200 requests on LinkedIn and Meta, by your account (added to `gtm/outreach-log.md` on Dec 8).
+- Logging in this repo as you went: not done. The plan said to update the outreach log, pipeline, and discovery notes the same day. None of the three changed between Nov 16 and Nov 30, so the outreach was recorded after the sprint, not during it.
 - Decision 001's revisit trigger ("two design partners without start dates by the end of Sprint 5") is met. The decision has not been revisited.
 
 The work does not match the goal on two of three counts. The third is known but not recorded.
+
+**Since this report (Dec 8):** the open points are now recorded. `decisions/002-stop-formant.md` stops Formant and keeps the co-founder. `decisions/003-functional-medicine-on-hold.md` revisits and supersedes decision 001.
 
 ## Your retro
 

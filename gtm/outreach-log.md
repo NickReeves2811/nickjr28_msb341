@@ -22,6 +22,7 @@
 | 2026-11-02 | 0 | 0 | 0 | Provider E (Cerbo), 29 min | $99/month pilot offered, no yes |
 | 2026-11-03 to 11-07 | 1 follow-up (11-05) | about 15 combined clinic and marketing-agency calls (recollection; split not recorded) | n/r | 0 recorded; in-person visit planned 11-05, outcome n/r | |
 | 2026-11-12 | n/r | n/r | 1 (a clinic redirected me to EHR vendors) | 0 | reply to 10-30 email |
+| 2026-11-16 to 11-30 | n/r | n/r | 0 new design partners or agencies | 0 | 150 to 200 outreach requests on LinkedIn and Meta (recollection, logged 2026-12-08; daily split not recorded) |
 
 **Tracker totals (Nov 11, clinic_outreach_tracker_3):** 35 cold calls (2 meetings), 63 emails
 (0 meetings), 35 LinkedIn messages (5 responses, 1 meeting), 105 LinkedIn connection requests
