@@ -3,7 +3,7 @@
 > One row per conversation with a provider or agency: calls, video calls, in-person visits.
 > No names. Use the same label for the same person every time (Provider A, Agency A). The
 > label key lives outside this repo.
-> **Add the row the same day as the call.** "n/r" means not recorded.
+> **Add the week's rows at the end of each week.** "n/r" means not recorded.
 > Cold dials with no conversation go in `outreach-log.md` as counts, not here.
 >
 > Backfilled on 2026-12-07 from `outreach-log.md`, `decisions/001`, and the Sprint 4 and 5

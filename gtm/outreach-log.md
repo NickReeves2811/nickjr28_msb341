@@ -2,6 +2,7 @@
 
 > One row per day. No names. Backfilled on 2026-11-16 from Aspen records, Gmail and Circleback
 > counts, and Nick's own recollection where marked. From Sprint 5 on, add the row the same day.
+> From Sprint 6 on, rows are added at the end of each week.
 > "n/r" means not recorded, so the count is unknown rather than zero.
 > Each conversation with a provider or agency also gets its own row in `call-log.md`.
 

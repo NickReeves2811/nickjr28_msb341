@@ -9,7 +9,7 @@
 - **Ads:** the first round breaks even (presale revenue covers ad spend). I'll set the budget after consulting a mentor.
 - **10 pain-point conversations.** For the sauna briefs, a conversation counts if it's with a man aged 20–45 who does sauna and is concerned with health and longevity. For bowel movement detection, it counts if it's with a nursing home admin, a mom, or a caregiver.
 - **Outreach:** contact contrast-therapy locations to partner in validation, and follow up with Mentor A and Mentor B, including on the e-commerce idea.
-- **Evidence, committed the same day:**
+- **Evidence, committed at the end of each week:**
   - each conversation gets a row in `gtm/call-log.md` and an anonymized note in `discovery/`;
   - presales and ad spend/results go in `gtm/`;
   - the pick is recorded in `decisions/`.
