@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reevive — EHR Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F6F4EF; --panel: #FFFFFF; --text: #23282A; --text-muted: #6B7573;
+    --accent: #2C4A4D; --accent-soft: #E3ECEC; --accent-strong: #1D3335;
+    --border: #E3E0D8; --flag: #B5551F; --flag-soft: #F4E7DD;
+    --good: #3F6B4A; --good-soft: #E3EEE4; --radius: 10px;
+    --font: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14191A; --panel: #1D2426; --text: #E9E7E1; --text-muted: #9BA5A3;
+      --accent: #7FB3AF; --accent-soft: #223333; --accent-strong: #9AC7C3;
+      --border: #2B3335; --flag: #E29A6B; --flag-soft: #3A2A1E; --good: #8FC79B; --good-soft: #1F2E22;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14191A; --panel: #1D2426; --text: #E9E7E1; --text-muted: #9BA5A3;
+    --accent: #7FB3AF; --accent-soft: #223333; --accent-strong: #9AC7C3;
+    --border: #2B3335; --flag: #E29A6B; --flag-soft: #3A2A1E; --good: #8FC79B; --good-soft: #1F2E22;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body { overflow: hidden; }
+  .demo-shell { display: flex; height: 100vh; height: 100dvh; width: 100%; }
+
+  .ehr-mock { flex: 1; min-width: 0; height: 100%; background: #E9EAE6; display: flex; flex-direction: column; font-family: Arial, Helvetica, sans-serif; overflow: hidden; }
+  .ehr-mock-label { background: #4A5A52; color: #E9EAE6; font-size: 10.5px; font-weight: 700; text-align: center; padding: 5px; letter-spacing: 0.03em; }
+  .ehr-mock-header { background: #6B7A70; color: white; padding: 8px 14px; font-size: 13px; font-weight: 700; border-bottom: 1px solid #4A5A52; }
+  .ehr-mock-nav { display: flex; flex-wrap: wrap; gap: 1px; background: #C7CAC1; padding: 1px; }
+  .ehr-mock-nav div { background: #D8DAD3; color: #4A5A52; font-size: 9.5px; font-weight: 700; padding: 6px 4px; flex: 1 1 auto; min-width: 60px; text-align: center; border-bottom: 2px solid transparent; }
+  .ehr-mock-nav div.on { background: #F0F1ED; border-bottom-color: #6B7A70; }
+  .ehr-mock-body { flex: 1; overflow-y: auto; padding: 12px 16px; max-width: 640px; }
+  .ehr-mock-block { background: white; border: 1px solid #C7CAC1; padding: 9px 10px; margin-bottom: 8px; font-size: 10.5px; color: #444; line-height: 1.7; }
+  .ehr-mock-block .lbl { font-size: 9px; font-weight: 700; color: #4A5A52; text-transform: uppercase; letter-spacing: .03em; display: block; margin-bottom: 4px; }
+  .ehr-mock-footer { padding: 8px 14px; font-size: 9.5px; color: #7A8078; border-top: 1px solid #C7CAC1; background: #DFE1DA; display: flex; align-items: center; justify-content: space-between; }
+  .ehr-clear-btn { font-family: var(--font); font-size: 9.5px; font-weight: 700; color: #4A5A52; background: #DADCD5; border: 1px solid #C7CAC1; border-radius: 4px; padding: 3px 8px; cursor: pointer; }
+  .ehr-clear-btn:hover { background: #C7CAC1; }
+  .ehr-old-notes { font-size: 9.5px; color: #888; font-style: italic; }
+  .ehr-panel { display: none; }
+  .ehr-panel.on { display: block; }
+  .ehr-med-row, .ehr-lab-row { background: white; border: 1px solid #C7CAC1; padding: 6px 8px; margin-bottom: 5px; font-size: 9.5px; color: #555; }
+  .ehr-med-row .name, .ehr-lab-row .name { font-weight: 700; color: #4A5A52; }
+  .ehr-med-row .sub, .ehr-lab-row .sub { color: #888; font-size: 9px; margin-top: 1px; }
+  .ehr-med-row.stopped { opacity: 0.55; }
+  .ehr-lab-row .flagval { color: #A0522D; font-weight: 700; }
+  .ehr-lab-section { font-size: 9px; font-weight: 700; color: #6B7A70; text-transform: uppercase; letter-spacing: .03em; margin: 8px 0 4px; }
+  .ehr-lab-section:first-child { margin-top: 0; }
+  .new-labs-flag { background: #FCE9CF; border: 1px solid #E0B67A; color: #7A4A0E; font-size: 9.5px; font-weight: 700; padding: 6px 8px; border-radius: 4px; margin-bottom: 8px; }
+
+  .note-section-head { font-size: 9.5px; font-weight: 700; color: #4A5A52; letter-spacing: .03em; margin: 12px 0 3px; border-top: 1px solid #E2E4DE; padding-top: 10px; }
+  .note-section-head:first-of-type { margin-top: 6px; border-top: none; padding-top: 0; }
+  .note-section-body { font-size: 10.5px; color: #444; line-height: 1.7; }
+
+  .labval { border-bottom: 1px dotted #8A9A8F; cursor: help; color: #2C4A4D; font-weight: 700; }
+  .trend-tooltip { position: fixed; background: white; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); padding: 8px 10px; font-family: var(--font); font-size: 11px; color: var(--text); z-index: 200; pointer-events: none; display: none; min-width: 150px; }
+  .trend-tooltip .tt-label { font-weight: 700; margin-bottom: 4px; color: var(--accent-strong); }
+
+  .pending-wrap { display: inline; background: #FFF6E4; border: 1px dashed #C99A2E; border-radius: 4px; padding: 1px 5px; }
+  .pending-tag { background: #C99A2E; color: white; font-size: 8px; font-weight: 700; padding: 1px 4px; border-radius: 3px; margin-right: 4px; letter-spacing: .02em; }
+  .source-link { font-size: 8.5px; font-weight: 700; color: #2C4A4D; text-decoration: underline; cursor: pointer; margin-left: 5px; }
+
+  .assistant-panel { width: 300px; flex-shrink: 0; background: var(--panel); border-left: 1px solid var(--border); height: 100%; display: flex; flex-direction: column; padding: 16px; overflow-y: auto; }
+  .assistant-brand { font-weight: 800; font-size: 14px; color: var(--accent-strong); margin-bottom: 2px; }
+  .assistant-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 16px; }
+  .assistant-context { font-size: 11.5px; color: var(--text-muted); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 14px; }
+  .assistant-context b { color: var(--text); }
+  .update-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+  .update-card .headline { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+  .update-card .subline { font-size: 11px; color: var(--text-muted); margin-bottom: 10px; }
+  .update-btn { width: 100%; background: var(--accent); color: white; border: none; border-radius: 8px; padding: 9px; font-family: var(--font); font-weight: 700; font-size: 12.5px; cursor: pointer; }
+  .update-btn:hover { background: var(--accent-strong); }
+  .uptodate { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--good); padding: 6px 2px; }
+  .review-actions { display: flex; gap: 8px; margin-top: 4px; }
+  .approve-btn, .discard-btn { flex: 1; border-radius: 7px; padding: 8px; font-family: var(--font); font-weight: 700; font-size: 11.5px; cursor: pointer; border: 1px solid var(--border); }
+  .approve-btn { background: var(--accent); color: white; border-color: var(--accent); }
+  .approve-btn:hover { background: var(--accent-strong); }
+  .discard-btn { background: var(--panel); color: var(--text-muted); }
+  .discard-btn:hover { background: var(--bg); }
+  .assistant-footer { margin-top: auto; font-size: 10.5px; color: var(--text-muted); padding-top: 12px; border-top: 1px solid var(--border); }
+
+  .panel-section { margin-bottom: 14px; }
+  .previsit-card { background: var(--good-soft); border: 1px solid var(--good); border-radius: var(--radius); padding: 10px 12px; }
+  .previsit-line { font-size: 11.5px; color: var(--good); font-weight: 600; display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+  .previsit-line:last-child { margin-bottom: 0; }
+
+  .concern-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+  .concern-card .headline { font-size: 11.5px; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); }
+  .concern-card .concern-text { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .add-concern-btn { width: 100%; background: var(--accent); color: white; border: none; border-radius: 8px; padding: 8px; font-family: var(--font); font-weight: 700; font-size: 12px; cursor: pointer; }
+  .add-concern-btn:hover { background: var(--accent-strong); }
+  .concern-added { font-size: 12px; font-weight: 700; color: var(--good); display: flex; align-items: center; gap: 6px; }
+
+  .dictate-card { text-align: center; }
+  .dictate-label { font-size: 10.5px; color: var(--text-muted); margin-bottom: 6px; }
+  .dictate-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--accent); color: white; border: none; border-radius: 100px; padding: 10px; font-family: var(--font); font-weight: 700; font-size: 12.5px; cursor: pointer; }
+  .dictate-btn:hover { background: var(--accent-strong); }
+  .dictate-btn.listening { background: var(--flag); }
+  .mic-dot { width: 8px; height: 8px; border-radius: 50%; background: white; }
+  .dictate-btn.listening .mic-dot { animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1);} 50% { opacity: .4; transform: scale(1.3);} }
+
+  /* Source report modal */
+  .report-overlay { position: fixed; inset: 0; background: rgba(20,25,26,0.55); display: none; align-items: center; justify-content: center; z-index: 300; padding: 20px; }
+  .report-overlay.on { display: flex; }
+  .report-modal { background: white; width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; font-family: 'Courier New', Courier, monospace; font-size: 10.5px; color: #111; border: 2px solid #222; position: relative; }
+  .report-close { position: absolute; top: 8px; right: 10px; background: none; border: none; font-size: 16px; cursor: pointer; color: #444; font-family: var(--font); }
+  .report-inner { padding: 18px 20px; }
+  .report-title { text-align: center; font-weight: bold; font-size: 13px; letter-spacing: 1px; border-bottom: 2px solid #222; padding-bottom: 8px; margin-bottom: 10px; }
+  .report-title .sub { font-weight: normal; font-size: 10px; letter-spacing: 0; display: block; margin-top: 2px; }
+  .report-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; border-bottom: 1px solid #999; padding-bottom: 8px; }
+  .report-grid .col div { margin-bottom: 2px; }
+  .report-grid .col .h { font-weight: bold; text-decoration: underline; margin-bottom: 3px; }
+  .report-ordered { font-size: 10px; margin-bottom: 10px; }
+  .report-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+  .report-table th { text-align: left; border-bottom: 1px solid #222; font-size: 9.5px; padding: 3px 4px; }
+  .report-table td { padding: 3px 4px; font-size: 10px; border-bottom: 1px dotted #ccc; }
+  .report-table td.flagH, .report-table td.flagL { font-weight: bold; }
+  .report-footer-text { font-size: 8.5px; color: #333; border-top: 1px solid #999; padding-top: 8px; margin-top: 8px; line-height: 1.5; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+  @media (max-width: 760px) { .assistant-panel { width: 240px; } }
+</style>
+</head>
+<body>
+
+<div class="demo-shell">
+
+  <div class="ehr-mock">
+    <div class="ehr-mock-label">YOUR EXISTING EHR (e.g., Practice Fusion) — shown for reference only, not part of this demo</div>
+    <div class="ehr-mock-header">Patient Chart — Alvarez, Jane</div>
+    <div class="ehr-mock-nav">
+      <div class="on" data-ehrtab="chart">Chart</div><div data-ehrtab="meds">Meds</div><div data-ehrtab="labs">Labs</div><div>Orders</div><div>Billing</div><div>Messages</div><div>Referrals</div><div>Documents</div>
+    </div>
+    <div class="ehr-mock-body">
+
+      <div class="ehr-panel on" id="ehr-panel-chart">
+        <div class="ehr-mock-block">
+          <span class="lbl">Patient History</span>
+
+          <div class="note-section-head">PROBLEM LIST</div>
+          <div class="note-section-body">Fatigue, unspecified · Gluten sensitivity, suspected · GERD, controlled · Iron deficiency · Subclinical hypothyroidism</div>
+
+          <div class="note-section-head">IRON DEFICIENCY</div>
+          <div class="note-section-body" id="note-iron">per 04/03 lab test ferritin <span class="labval" data-marker="ferritin">45L</span>, iron <span class="labval" data-marker="iron">51L</span>, iron sat% <span class="labval" data-marker="ironsat">17L</span>, TIBC <span class="labval" data-marker="tibc">395H</span>, hsCRP <span class="labval" data-marker="hscrp_iron">3.6H</span>; per 02/18 lab test ferritin <span class="labval" data-marker="ferritin">58L</span>, iron <span class="labval" data-marker="iron">63</span>, iron sat% <span class="labval" data-marker="ironsat">21L</span>, TIBC <span class="labval" data-marker="tibc">372</span>, hsCRP <span class="labval" data-marker="hscrp_iron">2.4</span></div>
+
+          <div class="note-section-head">THYROID</div>
+          <div class="note-section-body" id="note-thyroid">per 04/03 lab test TSH <span class="labval" data-marker="tsh">4.2H</span>, FreeT4 <span class="labval" data-marker="ft4">1.0</span>, FreeT3 <span class="labval" data-marker="ft3">2.7</span>; per 02/18 lab test TSH <span class="labval" data-marker="tsh">3.1</span>, FreeT4 <span class="labval" data-marker="ft4">1.2</span>, FreeT3 <span class="labval" data-marker="ft3">3.1</span></div>
+
+          <div class="note-section-head">MEDS</div>
+          <div class="note-section-body">Ashwagandha 300mg qHS · Probiotic, multi-strain 50B CFU daily · Vitamin D3 5000 IU daily</div>
+
+          <div class="note-section-head">VISIT NOTES</div>
+          <div class="note-section-body" id="note-visit">
+            <div class="ehr-old-notes">per 04/03, 02/18 — 2 prior visit notes on file, free text, not summarized</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ehr-panel" id="ehr-panel-meds">
+        <div class="ehr-med-row"><div class="name">Ashwagandha 300mg</div><div class="sub">1 capsule at bedtime · started 04/03 · active</div></div>
+        <div class="ehr-med-row"><div class="name">Probiotic, multi-strain 50B CFU</div><div class="sub">1 capsule daily with food · started 02/18 · active</div></div>
+        <div class="ehr-med-row"><div class="name">Vitamin D3 5000 IU</div><div class="sub">1 tablet daily · started 02/18 · active</div></div>
+        <div class="ehr-med-row stopped"><div class="name">Omeprazole 20mg</div><div class="sub">Discontinued 02/18 · replaced with dietary management for GERD</div></div>
+      </div>
+
+      <div class="ehr-panel" id="ehr-panel-labs">
+        <div class="new-labs-flag" id="new-labs-flag">● 3 new results — drawn 06/12, not yet added to note</div>
+        <div class="ehr-lab-section">hs-CRP (mg/L) — ref &lt;1.0</div>
+        <div class="ehr-lab-row"><span class="name">06/12 (today)</span> — <span class="flagval">4.9 H</span><div class="sub">Prior: 3.6 (04/03) · 2.4 (02/18) · 1.1 (baseline)</div></div>
+        <div class="ehr-lab-section">AM Cortisol (mcg/dL) — ref 5–23</div>
+        <div class="ehr-lab-row"><span class="name">06/12 (today)</span> — 15.2<div class="sub">Prior: 18.4 (04/03) · 21.0 (02/18) · 24.1 (baseline)</div></div>
+        <div class="ehr-lab-section">Iron panel — 06/12 (new) <span class="source-link" onclick="openReport('iron')">View source report</span></div>
+        <div class="ehr-lab-row"><span class="name">Ferritin</span> — <span class="flagval">31 L</span> · Iron <span class="flagval">35 L</span> · Sat% <span class="flagval">11 L</span> · TIBC <span class="flagval">425 H</span></div>
+        <div class="ehr-lab-section">Thyroid panel — 06/12 (new) <span class="source-link" onclick="openReport('thyroid')">View source report</span></div>
+        <div class="ehr-lab-row"><span class="name">TSH</span> — <span class="flagval">4.6 H</span> · FreeT4 <span class="flagval">0.9 L</span> · FreeT3 <span class="flagval">2.5 L</span></div>
+        <div class="ehr-lab-section">GI-MAP Stool Panel — 02/15</div>
+        <div class="ehr-lab-row"><span class="name">Dysbiosis Index</span> — <span class="flagval">Elevated</span></div>
+        <div class="ehr-lab-row"><span class="name">Zonulin (gut permeability)</span> — <span class="flagval">Elevated</span></div>
+        <div class="ehr-lab-row"><span class="name">Secretory IgA</span> — <span class="flagval">Low</span></div>
+      </div>
+
+    </div>
+    <div class="ehr-mock-footer">
+      <span>Session timeout in 14:52 · v9.2.1</span>
+      <button class="ehr-clear-btn" id="ehr-clear-btn">Clear new notes</button>
+    </div>
+  </div>
+
+  <div class="assistant-panel">
+    <div class="assistant-brand">Reevive</div>
+    <div class="assistant-sub">AI assistant</div>
+    <div class="assistant-context">Viewing: <b>Jane Alvarez</b>, 47</div>
+
+    <div class="panel-section previsit-card">
+      <div class="previsit-line">✓ Pre-visit survey collected</div>
+      <div class="previsit-line">✓ Dosages confirmed — match prescription</div>
+    </div>
+
+    <div class="panel-section concern-card" id="concern-card">
+      <div class="headline">Patient wants to discuss</div>
+      <div class="concern-text">Morning headaches</div>
+      <button class="add-concern-btn" id="add-concern-btn">Add to note</button>
+    </div>
+
+    <div class="panel-section update-card" id="update-card">
+      <div class="headline" id="update-headline">3 new labs available</div>
+      <button class="update-btn" id="update-btn">Update patient note</button>
+    </div>
+
+    <div class="panel-section dictate-card">
+      <div class="dictate-label">During visit</div>
+      <button class="dictate-btn" id="dictate-btn"><span class="mic-dot"></span><span id="dictate-btn-text">Dictate</span></button>
+    </div>
+
+    <div class="assistant-footer">Prototype — sample data, not connected to a live EHR</div>
+  </div>
+
+</div>
+
+<div class="trend-tooltip" id="trend-tooltip">
+  <div class="tt-label" id="tt-label"></div>
+  <svg id="tt-svg" width="140" height="62" viewBox="0 0 140 62"></svg>
+</div>
+
+<!-- Source report modal -->
+<div class="report-overlay" id="report-overlay">
+  <div class="report-modal">
+    <button class="report-close" onclick="closeReport()">✕</button>
+    <div class="report-inner" id="report-inner"></div>
+  </div>
+</div>
+
+<script>
+  var reports = {
+    iron: {
+      title: 'LabCorp Patient Report',
+      ordered: 'Iron and TIBC; Ferritin, Serum; Transferrin; Venipuncture',
+      rows: [
+        ['Iron Bind. Cap. (TIBC)', '425', 'H', 'ug/dL', '250 - 400'],
+        ['UIBC', '390', '', 'ug/dL', '131 - 425'],
+        ['Iron, Serum', '35', 'L', 'ug/dL', '40 - 160'],
+        ['Iron Saturation', '11', 'L', '%', '15 - 55'],
+        ['Ferritin, Serum', '31', 'L', 'ng/mL', '35 - 300'],
+        ['Transferrin', '310', '', 'mg/dL', '200 - 370']
+      ]
+    },
+    thyroid: {
+      title: 'LabCorp Patient Report',
+      ordered: 'TSH; Free T4; Free T3; Venipuncture',
+      rows: [
+        ['TSH', '4.6', 'H', 'uIU/mL', '0.40 - 4.50'],
+        ['Free T4', '0.9', 'L', 'ng/dL', '0.82 - 1.77'],
+        ['Free T3', '2.5', 'L', 'pg/mL', '2.6 - 4.4'],
+        ['TPO Antibodies', '12', '', 'IU/mL', '< 35']
+      ]
+    }
+  };
+
+  function buildReportHTML(key) {
+    var r = reports[key];
+    var rowsHtml = r.rows.map(function (row) {
+      var flagClass = row[2] === 'H' ? 'flagH' : (row[2] === 'L' ? 'flagL' : '');
+      return '<tr><td>' + row[0] + '</td><td class="' + flagClass + '">' + row[1] + '</td><td class="' + flagClass + '">' + row[2] + '</td><td>' + row[3] + '</td><td>' + row[4] + '</td></tr>';
+    }).join('');
+    return '' +
+      '<div class="report-title">LABCORP PATIENT REPORT<span class="sub">Laboratory Corporation of America — Final Report</span></div>' +
+      '<div class="report-grid">' +
+        '<div class="col"><div class="h">Patient Details</div><div>Alvarez, Jane</div><div>DOB: 03/14/1979</div><div>Age: 47y</div><div>Gender: F</div></div>' +
+        '<div class="col"><div class="h">Specimen Details</div><div>Collected: 06/12</div><div>Entered: 06/12</div><div>Reported: 06/12</div></div>' +
+        '<div class="col"><div class="h">Physician Details</div><div>Ordering: Demo Provider, ND</div><div>ID: RV1029</div></div>' +
+      '</div>' +
+      '<div class="report-ordered"><b>Ordered Items:</b> ' + r.ordered + '</div>' +
+      '<table class="report-table"><tr><th>TESTS</th><th>RESULT</th><th>FLAG</th><th>UNITS</th><th>REFERENCE INTERVAL</th></tr>' + rowsHtml + '</table>' +
+      '<div class="report-footer-text">This document contains private and confidential health information. Sample/demo report — fictional data, not a real patient.<br>FINAL REPORT · Enterprise Report Version 1.00</div>';
+  }
+
+  function openReport(key) {
+    document.getElementById('report-inner').innerHTML = buildReportHTML(key);
+    document.getElementById('report-overlay').classList.add('on');
+  }
+  function closeReport() {
+    document.getElementById('report-overlay').classList.remove('on');
+  }
+  document.getElementById('report-overlay').addEventListener('click', function (e) {
+    if (e.target.id === 'report-overlay') closeReport();
+  });
+
+  // ---- EHR tab switching ----
+  document.querySelectorAll('.ehr-mock-nav [data-ehrtab]').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('.ehr-mock-nav div').forEach(function (n) { n.classList.remove('on'); });
+      t.classList.add('on');
+      document.querySelectorAll('.ehr-panel').forEach(function (p) { p.classList.remove('on'); });
+      document.getElementById('ehr-panel-' + t.dataset.ehrtab).classList.add('on');
+    });
+  });
+
+  var ironNewLine = 'per 06/12 lab test ferritin <span class="labval" data-marker="ferritin">31L</span>, iron <span class="labval" data-marker="iron">35L</span>, iron sat% <span class="labval" data-marker="ironsat">11L</span>, TIBC <span class="labval" data-marker="tibc">425H</span>, hsCRP <span class="labval" data-marker="hscrp_iron">4.9H</span>';
+  var thyroidNewLine = 'per 06/12 lab test TSH <span class="labval" data-marker="tsh">4.6H</span>, FreeT4 <span class="labval" data-marker="ft4">0.9L</span>, FreeT3 <span class="labval" data-marker="ft3">2.5L</span>';
+
+  var ironPendingHTML = '<span class="pending-wrap">' + ironNewLine + ' <span class="pending-tag">PENDING</span><span class="source-link" onclick="openReport(\'iron\')">View source report</span></span>; ';
+  var thyroidPendingHTML = '<span class="pending-wrap">' + thyroidNewLine + ' <span class="pending-tag">PENDING</span><span class="source-link" onclick="openReport(\'thyroid\')">View source report</span></span>; ';
+
+  var ironApprovedHTML = ironNewLine + '; ';
+  var thyroidApprovedHTML = thyroidNewLine + '; ';
+
+  var ironBase = document.getElementById('note-iron').innerHTML;
+  var thyroidBase = document.getElementById('note-thyroid').innerHTML;
+
+  var updateBtn = document.getElementById('update-btn');
+  var updateCard = document.getElementById('update-card');
+  var newLabsFlag = document.getElementById('new-labs-flag');
+  var pending = false;
+
+  function showReviewState() {
+    updateCard.innerHTML =
+      '<div class="headline">Review 2 pending additions</div>' +
+      '<div class="subline">Check against the source report, then approve or discard.</div>' +
+      '<div class="review-actions"><button class="approve-btn" id="approve-btn">Approve</button><button class="discard-btn" id="discard-btn">Discard</button></div>';
+    document.getElementById('approve-btn').addEventListener('click', doApprove);
+    document.getElementById('discard-btn').addEventListener('click', doDiscard);
+  }
+
+  function insertPending() {
+    document.getElementById('note-iron').innerHTML = ironPendingHTML + ironBase;
+    document.getElementById('note-thyroid').innerHTML = thyroidPendingHTML + thyroidBase;
+    pending = true;
+    showReviewState();
+    rebindHovers();
+  }
+
+  function doApprove() {
+    var iron = document.getElementById('note-iron');
+    var thyroid = document.getElementById('note-thyroid');
+    iron.innerHTML = ironApprovedHTML + ironBase;
+    thyroid.innerHTML = thyroidApprovedHTML + thyroidBase;
+    [iron, thyroid].forEach(function (el) {
+      el.style.transition = 'background 0.3s ease';
+      el.style.background = '#FFF3CE';
+      setTimeout(function () { el.style.background = 'transparent'; }, 1600);
+    });
+    pending = false;
+    newLabsFlag.style.display = 'none';
+    updateCard.innerHTML = '<div class="uptodate">✓ Up to date</div>';
+    rebindHovers();
+  }
+
+  function doDiscard() {
+    document.getElementById('note-iron').innerHTML = ironBase;
+    document.getElementById('note-thyroid').innerHTML = thyroidBase;
+    pending = false;
+    updateCard.innerHTML = '<div class="headline" id="update-headline">3 new labs available</div><button class="update-btn" id="update-btn">Update patient note</button>';
+    document.getElementById('update-btn').addEventListener('click', insertPending);
+    rebindHovers();
+  }
+
+  updateBtn.addEventListener('click', insertPending);
+
+  // ---- Patient concern -> add to note ----
+  var visitNotesBase = document.getElementById('note-visit').innerHTML;
+  document.getElementById('add-concern-btn').addEventListener('click', function () {
+    var visitNotes = document.getElementById('note-visit');
+    visitNotes.innerHTML = '<div>per 06/12 visit: patient reports morning headaches, wants to discuss.</div>' + visitNotes.innerHTML;
+    visitNotes.style.transition = 'background 0.3s ease';
+    visitNotes.style.background = '#FFF3CE';
+    setTimeout(function () { visitNotes.style.background = 'transparent'; }, 1600);
+    document.getElementById('concern-card').innerHTML =
+      '<div class="headline">Patient wants to discuss</div>' +
+      '<div class="concern-text">Morning headaches</div>' +
+      '<div class="concern-added">✓ Added to note</div>';
+  });
+
+  // ---- Dictate button (visual only) ----
+  var dictateBtn = document.getElementById('dictate-btn');
+  var dictating = false;
+  dictateBtn.addEventListener('click', function () {
+    if (dictating) return;
+    dictating = true;
+    dictateBtn.classList.add('listening');
+    document.getElementById('dictate-btn-text').textContent = 'Listening…';
+    setTimeout(function () {
+      dictateBtn.classList.remove('listening');
+      document.getElementById('dictate-btn-text').textContent = 'Dictate';
+      dictating = false;
+    }, 1000);
+  });
+
+  document.getElementById('ehr-clear-btn').addEventListener('click', function () {
+    document.getElementById('note-iron').innerHTML = ironBase;
+    document.getElementById('note-thyroid').innerHTML = thyroidBase;
+    document.getElementById('note-visit').innerHTML = visitNotesBase;
+    pending = false;
+    newLabsFlag.style.display = 'block';
+    updateCard.innerHTML = '<div class="headline" id="update-headline">3 new labs available</div><button class="update-btn" id="update-btn">Update patient note</button>';
+    document.getElementById('update-btn').addEventListener('click', insertPending);
+    document.getElementById('concern-card').innerHTML =
+      '<div class="headline">Patient wants to discuss</div>' +
+      '<div class="concern-text">Morning headaches</div>' +
+      '<button class="add-concern-btn" id="add-concern-btn">Add to note</button>';
+    document.getElementById('add-concern-btn').addEventListener('click', function () {
+      var visitNotes = document.getElementById('note-visit');
+      visitNotes.innerHTML = '<div>per 06/12 visit: patient reports morning headaches, wants to discuss.</div>' + visitNotes.innerHTML;
+      visitNotes.style.transition = 'background 0.3s ease';
+      visitNotes.style.background = '#FFF3CE';
+      setTimeout(function () { visitNotes.style.background = 'transparent'; }, 1600);
+      document.getElementById('concern-card').innerHTML =
+        '<div class="headline">Patient wants to discuss</div>' +
+        '<div class="concern-text">Morning headaches</div>' +
+        '<div class="concern-added">✓ Added to note</div>';
+    });
+    closeReport();
+    rebindHovers();
+  });
+
+  // ---- Hover trend viz, per marker ----
+  var months = ['Feb', 'Apr', 'Jun'];
+  var trendData = {
+    ferritin:    { label: 'Ferritin (ng/mL)', values: [58, 45, 31], months: months },
+    iron:        { label: 'Iron (mcg/dL)', values: [63, 51, 35], months: months },
+    ironsat:     { label: 'Iron Sat %', values: [21, 17, 11], months: months },
+    tibc:        { label: 'TIBC (mcg/dL)', values: [372, 395, 425], months: months },
+    hscrp_iron:  { label: 'hsCRP (mg/L)', values: [2.4, 3.6, 4.9], months: months },
+    tsh:         { label: 'TSH (mIU/L)', values: [3.1, 4.2, 4.6], months: months },
+    ft4:         { label: 'Free T4 (ng/dL)', values: [1.2, 1.0, 0.9], months: months },
+    ft3:         { label: 'Free T3 (pg/mL)', values: [3.1, 2.7, 2.5], months: months }
+  };
+
+  var tooltip = document.getElementById('trend-tooltip');
+  var ttLabel = document.getElementById('tt-label');
+  var ttSvg = document.getElementById('tt-svg');
+
+  function drawSparkline(values, monthLabels) {
+    var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+    var range = (max - min) || 1;
+    var w = 140, h = 62, padTop = 8, padBottom = 22, padSide = 10;
+    var plotH = h - padTop - padBottom;
+    var step = (w - padSide * 2) / (values.length - 1 || 1);
+    var pts = values.map(function (v, i) {
+      var x = padSide + i * step;
+      var y = padTop + plotH - ((v - min) / range) * plotH;
+      return x + ',' + y;
+    });
+    var circles = values.map(function (v, i) {
+      var x = padSide + i * step;
+      var y = padTop + plotH - ((v - min) / range) * plotH;
+      return '<circle cx="' + x + '" cy="' + y + '" r="2.5" fill="#2C4A4D"/>';
+    }).join('');
+    var labels = (monthLabels || []).map(function (m, i) {
+      var x = padSide + i * step;
+      return '<text x="' + x + '" y="' + (h - 6) + '" font-size="8.5" fill="#6B7573" text-anchor="middle" font-family="Manrope, sans-serif">' + m + '</text>';
+    }).join('');
+    var baseline = '<line x1="' + padSide + '" y1="' + (padTop + plotH) + '" x2="' + (w - padSide) + '" y2="' + (padTop + plotH) + '" stroke="#E3E0D8" stroke-width="1"/>';
+    return baseline + '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#2C4A4D" stroke-width="2"/>' + circles + labels;
+  }
+
+  function rebindHovers() {
+    document.querySelectorAll('.labval').forEach(function (el) {
+      el.onmouseenter = function () {
+        var marker = el.dataset.marker;
+        var d = trendData[marker];
+        if (!d) return;
+        ttLabel.textContent = d.label;
+        ttSvg.innerHTML = drawSparkline(d.values, d.months);
+        var rect = el.getBoundingClientRect();
+        tooltip.style.left = Math.min(rect.left, window.innerWidth - 170) + 'px';
+        tooltip.style.top = (rect.top - 82) + 'px';
+        tooltip.style.display = 'block';
+      };
+      el.onmouseleave = function () { tooltip.style.display = 'none'; };
+    });
+  }
+
+  rebindHovers();
+</script>
+</body>
+</html>
