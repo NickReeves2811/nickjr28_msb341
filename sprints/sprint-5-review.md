@@ -44,12 +44,12 @@ The work does not match the goal on two of three counts. The third is known but 
 
 ## Your retro
 
-**Did you hit the goal?**
+**Did you hit the goal?** I did not meet the goal. The clinics did not get back to me, and no new agencies were responsive either. However, my co-founder and I have decided to stop working on the marketing agency tool because of lack of interest, so that has been decided.
 
-**What did the report show you?**
+**What did the report show you?** The report didn't really show me anything new because I've only been working on one thing and that's outreach, so there's not anything that I've been avoiding. What it does continue to reveal, though, is that I think I can learn how to be more efficient with the hours that I put in.
 
-**If the plan changed, why?**
+**If the plan changed, why?** The plan didn't really change. I changed some forms of outreach, but I was still just the same task of outreaching to people.
 
-**Actual difficulty:** (1 to 5; you predicted 3)
+**Actual difficulty:** And then for the difficulty, I would say it was accurate. It was a three.
 
-**What will you change next sprint?**
+**What will you change next sprint?** And then for the next sprint I want to ask myself what I would do if I had to get the week's milestones done today and to see how I can speed up and be more urgent.
