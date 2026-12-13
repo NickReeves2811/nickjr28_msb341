@@ -23,3 +23,7 @@
 | n/r | Provider F | Clinic | n/r | Design partner | No reply | n/r | 5 | Sprint 5 report |
 | n/r | Provider G | Clinic | n/r | Pilot | Went with a competitor | None | 5 | Sprint 5 report |
 | n/r | Agency A | Marketing agency | n/r | Formant | Using the tool, not paying | n/r | 5 | Sprint 5 report |
+| n/r (Sprint 5 or 6) | Agency contact B (not the decision maker) | Marketing agency | DM | Formant | Said to talk with the person over partnerships | Email the partnerships contact | 6 | Nick |
+| 2026-12-11 | Network contact A | Contrast-therapy venue (direct contact) | Message | Asked about contrast-therapy venues and people who care about isolation from social media and AI | n/r | n/r | 6 | Nick |
+| n/r (before 2026-12-10) | Professor A and research team | Research lab (Tonic dopamine test) | n/r | Commercializing the test | Expressed potential to commercialize it in some way; human testing needs approval first | Wait for approval (expected about mid-January) | 6 | Nick, Demo Day 2026-12-10 |
+| n/r (Sprint 6) | Sauna-briefs contacts A to D (3 or 4 people) | Consumer (sauna briefs) | n/r | Sauna briefs with PCM ice pack | Only one of them does sauna; he was intrigued because he is thinking about having a child someday | n/r | 6 | Nick |

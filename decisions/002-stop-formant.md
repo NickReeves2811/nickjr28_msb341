@@ -19,3 +19,7 @@ Stop Formant. In Nick's words: "my co-founder and I have decided to stop working
 ## What would change our mind
 
 An agency coming back on its own and offering to pay for it.
+
+## Update 2026-12-11
+
+Paused, not restarted. About 100 messages to marketing leaders across LinkedIn, Instagram and Facebook got one reply, not from a decision maker. Work with my co-founder on it stays paused unless Agency A pays and commits to keep paying, and could restart if Agency A gives referrals that produce sales calls.

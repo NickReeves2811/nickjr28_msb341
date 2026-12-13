@@ -24,6 +24,7 @@
 | 2026-11-03 to 11-07 | 1 follow-up (11-05) | about 15 combined clinic and marketing-agency calls (recollection; split not recorded) | n/r | 0 recorded; in-person visit planned 11-05, outcome n/r | |
 | 2026-11-12 | n/r | n/r | 1 (a clinic redirected me to EHR vendors) | 0 | reply to 10-30 email |
 | 2026-11-16 to 11-30 | n/r | n/r | 0 new design partners or agencies | 0 | 150 to 200 outreach requests on LinkedIn and Meta (recollection, logged 2026-12-08; daily split not recorded) |
+| 2026-12-08 to 12-12 | 0 (none in Gmail) | n/r | 1 marketing-agency reply, not the decision maker (redirected to the person over partnerships) | 0 | About 100 messages to marketing leaders on LinkedIn, Instagram and Facebook combined (recollection, logged 2026-12-12). Some overlap the 11-16 to 11-30 batch above; the share sent in Sprint 6 is n/r. 12-11: asked Network contact A about contrast-therapy venues. Tonic waitlist survey posted on Instagram: about 10 sign-ups (see `experiments/001`). Sauna briefs: 3 or 4 conversations, dates not recorded (see `call-log.md` and `discovery/interviews/009`). |
 
 **Tracker totals (Nov 11, clinic_outreach_tracker_3):** 35 cold calls (2 meetings), 63 emails
 (0 meetings), 35 LinkedIn messages (5 responses, 1 meeting), 105 LinkedIn connection requests
